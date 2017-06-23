@@ -1,15 +1,22 @@
 ここでは、PHPでデータベースのデータを取り出す方法を記す。
 
+## 前置き
+- $viewはsmartyのインスタンスで、BaseControllerで宣言されているので、継承した各Controllerで使うことができる
+- $viewはHTMLに表示したい変数をまとめておくイメージ
+
 ## Model
 例: `models/Product.php`
 
 ```
-public function get_data(){
+// 引数には$viewを指定する
+public function set_data($view){
   // pg_query関数の引数にSQL文を渡す
   $result = pg_query(SELECT * FROM products)
 
-  // SQLの結果を配列として返す
-  return pg_fetch_array($result))
+  // 1行ずつ読み取り、それを$viewに追加する
+  while($rows = pg_fetch_array($result)){
+    $view->append('products', $rows);
+  }
 }
 ```
 
@@ -20,8 +27,8 @@ public function get_data(){
 // Modelのインスタンスを作成
 $product = new Product()
 
-// 取得したいデータの関数を呼び出してそのままsmartyに追加
-$this->view-append('products', $product->get_data());
+// 取得したいデータの関数を呼び出す($this->viewに取得したテーブルの内容が追加される)
+$product->set_data($this->view);
 ```
 
 ## Template
